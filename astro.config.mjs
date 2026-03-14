@@ -4,9 +4,9 @@ import { defineConfig } from 'astro/config';
 // 1. 如果是用户/组织站点 (username.github.io)，site 设置为 'https://username.github.io'
 // 2. 如果是项目站点 (username.github.io/repo-name)，site 设置为 'https://username.github.io'，base 设置为 '/repo-name'
 
-const site = process.env.SITE_URL || 'https://your-username.github.io';
+const site = process.env.SITE_URL || 'https://github.com/CrazyTomatoOo';
 // 如果是项目站点，取消下面这行的注释并修改为你的仓库名
-// const base = '/your-repo-name';
+// const base = '/blog';
 
 export default defineConfig({
   site,
