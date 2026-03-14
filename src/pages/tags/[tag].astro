@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import TagList from '@components/TagList.astro';
+import PostCard from '@components/PostCard.astro';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('posts');
+  const allTags = [...new Set(posts.flatMap(post => post.data.tags))];
+  
+  return allTags.map(tag => ({
+    params: { tag },
+    props: { tag },
+  }));
+}) satisfies GetStaticPaths;
+
+const { tag } = Astro.props;
+const posts = await getCollection('posts', ({ data }) => 
+  data.tags?.includes(tag)
+);
+const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout 
+  title={`标签: ${tag}`} 
+  description={`浏览标签 "${tag}" 下的所有文章`}>
+  
+  <Header />
+  
+  <main class="main">
+    <h1>#{tag}</h1>
+    
+    <TagList currentTag={tag} />
+    
+    <div class="post-grid">
+      {sortedPosts.map(post => (
+        <PostCard post={post} />
+      ))}
+    </div>
+  </main>
+  
+  <Footer />
+</BaseLayout>
+
+<style>
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    min-height: 60vh;
+  }
+
+  h1 {
+    margin-bottom: 1rem;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 768px) {
+    .post-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

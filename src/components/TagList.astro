@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  currentTag?: string;
+}
+
+const { currentTag } = Astro.props;
+
+const posts = await getCollection('posts');
+const allTags = [...new Set(posts.flatMap(post => post.data.tags))].sort();
+---
+
+<div class="tag-list">
+  <a 
+    href="/tags" 
+    class={`tag ${!currentTag ? 'active' : ''}`}
+  >
+    全部
+  </a>
+  {allTags.map(tag => (
+    <a 
+      href={`/tags/${tag}`} 
+      class={`tag ${currentTag === tag ? 'active' : ''}`}
+    >
+      #{tag}
+    </a>
+  ))}
+</div>
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: #f0f0f0;
+    border-radius: 20px;
+    text-decoration: none;
+    color: var(--color-secondary);
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .tag:hover {
+    background: #e0e0e0;
+    color: var(--color-text);
+  }
+
+  .tag.active {
+    background: var(--color-primary);
+    color: white;
+  }
+</style>

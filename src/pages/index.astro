@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import PostCard from '@components/PostCard.astro';
+
+const posts = await getCollection('posts');
+const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout 
+  title="我的博客" 
+  description="记录学习笔记、技术分享和生活感悟">
+  
+  <Header />
+  
+  <main class="main">
+    <section class="hero">
+      <h1>欢迎来到我的博客</h1>
+      <p>记录学习笔记、技术分享和生活感悟</p>
+    </section>
+
+    <section class="posts">
+      <h2>最新文章</h2>
+      <div class="post-grid">
+        {sortedPosts.map(post => (
+          <PostCard post={post} />
+        ))}
+      </div>
+      {sortedPosts.length === 0 && (
+        <p class="no-posts">还没有发布文章，去创建第一篇吧！</p>
+      )}
+    </section>
+  </main>
+  
+  <Footer />
+</BaseLayout>
+
+<style>
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 4rem 0;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .hero p {
+    font-size: 1.25rem;
+    color: var(--color-secondary);
+  }
+
+  .posts {
+    padding: 2rem 0;
+  }
+
+  .posts h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .no-posts {
+    text-align: center;
+    color: var(--color-secondary);
+    padding: 3rem;
+    background: #f9fafb;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .main {
+      padding: 0 1rem;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+    }
+
+    .post-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
